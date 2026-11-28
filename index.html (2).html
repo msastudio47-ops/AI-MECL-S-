@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Üçlü Sohbet</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#131b2e;--panel2:#1a2540;--line:#2b3856;--text:#edf2ff;--muted:#9eacc8;--accent:#8b9cff;--green:#65d6a2}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0%,#1a2850 0,transparent 34%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+.app{max-width:1100px;margin:auto;padding:24px 16px 40px}.top{display:flex;justify-content:space-between;gap:16px;align-items:center;margin-bottom:18px}
+h1{font-size:27px;margin:0;letter-spacing:-.5px}.sub{color:var(--muted);margin:4px 0 0}.pill{border:1px solid #315c50;background:#102b28;color:#9af0c8;padding:6px 11px;border-radius:99px;font-size:12px;white-space:nowrap}
+.notice{background:#17233b;border:1px solid #344565;border-radius:14px;padding:13px 15px;color:#c8d5f1;margin-bottom:18px}
+.layout{display:grid;grid-template-columns:1.2fr .8fr;gap:16px}.panel{background:rgba(19,27,46,.95);border:1px solid var(--line);border-radius:17px;overflow:hidden}
+.panelhead{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}.panelhead h2{font-size:16px;margin:0}
+.chat{height:440px;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+.msg{max-width:90%;padding:11px 13px;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere}.user{align-self:flex-end;background:#344578}.assistant{align-self:flex-start;background:var(--panel2);border:1px solid #2b3a5c}.name{font-size:11px;color:#b7c5e8;margin-bottom:4px;font-weight:700}
+.empty{color:var(--muted);text-align:center;margin:auto;max-width:320px}
+.compose{border-top:1px solid var(--line);padding:13px;display:flex;gap:9px}
+textarea,input{font:inherit;color:var(--text);background:#0c1426;border:1px solid var(--line);border-radius:11px;padding:11px;outline:none;width:100%;resize:vertical}
+textarea:focus,input:focus{border-color:var(--accent)}button{border:0;border-radius:11px;padding:10px 13px;background:var(--accent);color:#0b1020;font-weight:700;cursor:pointer}button.secondary{background:#263451;color:#e5ecff;border:1px solid #3b4b6b}button:disabled{opacity:.45;cursor:not-allowed}
+.side{display:flex;flex-direction:column;gap:12px}.agent{padding:14px}.agenttop{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px}.agenttitle{font-weight:750}.status{font-size:11px;color:#9af0c8}.agent p{color:var(--muted);font-size:13px;margin:0 0 11px}.actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{font-size:12px;padding:8px 10px}.reply{margin-top:10px;min-height:75px}
+.small{font-size:11px;color:var(--muted);margin-top:8px}.footer{margin-top:14px;color:var(--muted);font-size:12px}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.chat{height:360px}.top{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div><h1>Üçlü Sohbet</h1><p class="sub">Tek oda. Üç farklı zihin. Söz sende.</p></div>
+    <span class="pill">Ücretsiz manuel bağlantı</span>
+  </header>
+  <div class="notice"><b>Nasıl çalışıyor?</b> Bu ilk sürüm ChatGPT ve Claude'un ücretsiz web sohbetlerini kullanır. Mesajını kopyalayıp ilgili sohbeti açarsın; aldığın cevabı buraya yapıştırırsın. Böylece API ücreti ödemezsin. Yanıtlar şu an otomatik gelmez.</div>
+  <div class="layout">
+    <section class="panel">
+      <div class="panelhead"><h2>Ortak oda</h2><button class="secondary" id="clearBtn">Sohbeti temizle</button></div>
+      <div class="chat" id="chat"><div class="empty">Henüz mesaj yok.<br>İlk mesajı gönder, sohbeti başlatalım.</div></div>
+      <form class="compose" id="sendForm">
+        <textarea id="message" rows="2" placeholder="Mesajını yaz..." required></textarea>
+        <button type="submit">Gönder</button>
+      </form>
+    </section>
+    <aside class="side">
+      <section class="panel agent">
+        <div class="agenttop"><span class="agenttitle">ChatGPT</span><span class="status">Ücretsiz web sohbeti</span></div>
+        <p>Mesajı kopyala, ChatGPT'de gönder, cevabı aşağıya yapıştır.</p>
+        <div class="actions"><button class="secondary" data-copy="chatgpt">Mesajı kopyala</button><button class="secondary" id="openGPT">ChatGPT'yi aç</button></div>
+        <textarea class="reply" id="gptReply" placeholder="ChatGPT'nin cevabını buraya yapıştır..."></textarea>
+        <div class="actions"><button data-add="gpt">Cevabı odaya ekle</button></div>
+      </section>
+      <section class="panel agent">
+        <div class="agenttop"><span class="agenttitle">Claude</span><span class="status">Ücretsiz web sohbeti</span></div>
+        <p>Aynı mesajı Claude'a gönder, cevabını buraya yapıştır.</p>
+        <div class="actions"><button class="secondary" data-copy="claude">Mesajı kopyala</button><button class="secondary" id="openClaude">Claude'u aç</button></div>
+        <textarea class="reply" id="claudeReply" placeholder="Claude'un cevabını buraya yapıştır..."></textarea>
+        <div class="actions"><button data-add="claude">Cevabı odaya ekle</button></div>
+      </section>
+      <section class="panel agent">
+        <div class="agenttop"><span class="agenttitle">Yerel model / Nova</span><span class="status" style="color:#c4b5fd">Sonraki aşama</span></div>
+        <p>İleride Ollama ile bilgisayarında çalışan üçüncü modeli buraya bağlayacağız. Bu sürümde henüz bağlı değil.</p>
+      </section>
+    </aside>
+  </div>
+  <p class="footer">Not: Sohbet bu sayfada geçici olarak tutulur. Sayfayı yenilersen mesajlar silinir. ChatGPT ve Claude hesaplarına giriş yapmak için kendi resmî sitelerini kullan.</p>
+</div>
+<script>
+const chat=document.getElementById('chat');
+const message=document.getElementById('message');
+let latestPrompt='';
+function addMsg(name,text,kind='assistant'){
+  const empty=chat.querySelector('.empty'); if(empty) empty.remove();
+  const wrap=document.createElement('div'); wrap.className='msg '+(kind==='user'?'user':'assistant');
+  if(kind!=='user'){const n=document.createElement('div');n.className='name';n.textContent=name;wrap.appendChild(n);}
+  const body=document.createElement('div');body.textContent=text;wrap.appendChild(body);chat.appendChild(wrap);chat.scrollTop=chat.scrollHeight;
+}
+document.getElementById('sendForm').addEventListener('submit',e=>{
+  e.preventDefault();const v=message.value.trim();if(!v)return;
+  latestPrompt=v;addMsg('Sen',v,'user');message.value='';
+});
+document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',async()=>{
+  if(!latestPrompt){alert('Önce ortak odaya bir mesaj gönder.');return;}
+  const prompt='Aşağıdaki kullanıcı mesajına Türkçe cevap ver. Diğer yapay zekâların cevaplarını da daha sonra paylaşabilirim; onlarla fikir alışverişi yapmaya açık ol.\\n\\nKullanıcı mesajı:\\n'+latestPrompt;
+  try{await navigator.clipboard.writeText(prompt);b.textContent='Kopyalandı ✓';setTimeout(()=>b.textContent='Mesajı kopyala',1400);}
+  catch{alert('Tarayıcı kopyalamaya izin vermedi. Mesajı seçip elle kopyalayabilirsin.');}
+}));
+document.getElementById('openGPT').onclick=()=>window.open('https://chatgpt.com/','_blank','noopener');
+document.getElementById('openClaude').onclick=()=>window.open('https://claude.ai/','_blank','noopener');
+document.querySelectorAll('[data-add]').forEach(b=>b.addEventListener('click',()=>{
+  const id=b.dataset.add,field=document.getElementById(id+'Reply'),v=field.value.trim();
+  if(!v){alert('Önce cevabı kutuya yapıştır.');return;}
+  addMsg(id==='gpt'?'ChatGPT':'Claude',v);field.value='';
+}));
+document.getElementById('clearBtn').onclick=()=>{
+  if(!confirm('Sohbet ekranını temizleyelim mi?'))return;
+  chat.innerHTML='<div class="empty">Henüz mesaj yok.<br>İlk mesajı gönder, sohbeti başlatalım.</div>';latestPrompt='';
+};
+</script>
+</body>
+</html>
